@@ -3,9 +3,11 @@ import Sidebar from './components/Sidebar'
 import ToolSelect from './components/ToolSelect'
 import Wizard from './components/Wizard'
 import OutputPage from './components/OutputPage'
-import { TOTAL_STEPS } from './data'
+import CloneGuide from './components/CloneGuide'
+import { TOTAL_STEPS, CLONE_VALUE } from './data'
 
 const INITIAL_ANSWERS = {
+  approach: '', // '🚀 Build from scratch' | '📺 Clone an existing channel'
   experience: '',
   niche: '',
   nicheOther: '',
@@ -16,12 +18,14 @@ const INITIAL_ANSWERS = {
   frequency: '',
 }
 
-// view: 'tool' | 'wizard' | 'output'
+// view: 'tool' | 'wizard' | 'output' | 'clone'
 export default function App() {
   const [collapsed, setCollapsed] = useState(false)
   const [view, setView] = useState('tool')
   const [step, setStep] = useState(1)
   const [answers, setAnswers] = useState(INITIAL_ANSWERS)
+
+  const isClone = answers.approach === CLONE_VALUE
 
   const startWizard = () => {
     setStep(1)
@@ -29,7 +33,11 @@ export default function App() {
   }
 
   const handleNext = () => {
-    if (step < TOTAL_STEPS) {
+    // Clone is a short 2-step path (product → clone choice) → guide.
+    // It does not run the build-from-scratch quiz, mirroring the original.
+    if (step === 2 && isClone) {
+      setView('clone')
+    } else if (step < TOTAL_STEPS) {
       setStep((s) => s + 1)
     } else {
       setView('output')
@@ -65,6 +73,15 @@ export default function App() {
               answers={answers}
               onEdit={() => {
                 setStep(TOTAL_STEPS)
+                setView('wizard')
+              }}
+            />
+          )}
+
+          {view === 'clone' && (
+            <CloneGuide
+              onBack={() => {
+                setStep(2)
                 setView('wizard')
               }}
             />

@@ -2,6 +2,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft } from 'lucide-react'
 import {
   TOTAL_STEPS,
+  CLONE_VALUE,
+  APPROACH_OPTIONS,
   EXPERIENCE_OPTIONS,
   NICHE_OPTIONS,
   MONETISATION_OPTIONS,
@@ -18,6 +20,16 @@ const stepVariants = {
 export default function Wizard({ step, answers, setAnswers, onPrev, onNext, onBackToTool }) {
   const update = (patch) => setAnswers((a) => ({ ...a, ...patch }))
 
+  // Clone is a 2-step path (product → clone choice); build-from-scratch runs all steps.
+  const isClone = answers.approach === CLONE_VALUE
+  const effectiveTotal = isClone ? 2 : TOTAL_STEPS
+  const isFinalStep = step === effectiveTotal
+  const nextLabel = isFinalStep
+    ? isClone
+      ? 'Get Clone Guide'
+      : 'Generate Prompt'
+    : 'Next'
+
   const toggleMonetisation = (value) => {
     setAnswers((a) => {
       const set = new Set(a.monetisation || [])
@@ -32,17 +44,19 @@ export default function Wizard({ step, answers, setAnswers, onPrev, onNext, onBa
     switch (step) {
       case 1: // product type — locked to Faceless YouTube Channel
         return true
-      case 2:
-        return !!answers.experience
+      case 2: // approach — clone vs build from scratch
+        return !!answers.approach
       case 3:
-        return answers.niche && (answers.niche !== '✍️ Something else' || answers.nicheOther?.trim())
+        return !!answers.experience
       case 4:
-        return !!answers.topic?.trim()
+        return answers.niche && (answers.niche !== '✍️ Something else' || answers.nicheOther?.trim())
       case 5:
-        return answers.hasName === 'no' || (answers.hasName === 'yes' && answers.channelName?.trim())
+        return !!answers.topic?.trim()
       case 6:
-        return answers.monetisation && answers.monetisation.length > 0
+        return answers.hasName === 'no' || (answers.hasName === 'yes' && answers.channelName?.trim())
       case 7:
+        return answers.monetisation && answers.monetisation.length > 0
+      case 8:
         return !!answers.frequency
       default:
         return false
@@ -65,10 +79,10 @@ export default function Wizard({ step, answers, setAnswers, onPrev, onNext, onBa
           Building with <span className="text-brand">NotebookLM</span>
         </h1>
         <span className="text-sm font-medium text-slate-400">
-          {step} of {TOTAL_STEPS}
+          {step} of {effectiveTotal}
         </span>
       </div>
-      <ProgressBar step={step} total={TOTAL_STEPS} />
+      <ProgressBar step={step} total={effectiveTotal} />
 
       {/* Step body */}
       <div className="mt-8 rounded-2xl border border-edge bg-panel/60 p-6 sm:p-10">
@@ -83,6 +97,9 @@ export default function Wizard({ step, answers, setAnswers, onPrev, onNext, onBa
           >
             {step === 1 && <StepProductType />}
             {step === 2 && (
+              <StepApproach answers={answers} update={update} />
+            )}
+            {step === 3 && (
               <StepChoice
                 title="What is your current experience with starting a faceless YouTube channel?"
                 options={EXPERIENCE_OPTIONS.map((o) => ({
@@ -95,10 +112,10 @@ export default function Wizard({ step, answers, setAnswers, onPrev, onNext, onBa
                 onSelect={(v) => update({ experience: v })}
               />
             )}
-            {step === 3 && (
+            {step === 4 && (
               <StepNiche answers={answers} update={update} />
             )}
-            {step === 4 && (
+            {step === 5 && (
               <StepText
                 title="Do you have an idea of what your channel will be about?"
                 placeholder="e.g. Explaining complex AI tools in simple terms for beginners..."
@@ -106,10 +123,10 @@ export default function Wizard({ step, answers, setAnswers, onPrev, onNext, onBa
                 onChange={(v) => update({ topic: v })}
               />
             )}
-            {step === 5 && (
+            {step === 6 && (
               <StepChannelName answers={answers} update={update} />
             )}
-            {step === 6 && (
+            {step === 7 && (
               <StepMulti
                 title="How do you plan to monetise your channel?"
                 subtitle="Select all that apply."
@@ -118,7 +135,7 @@ export default function Wizard({ step, answers, setAnswers, onPrev, onNext, onBa
                 onToggle={toggleMonetisation}
               />
             )}
-            {step === 7 && (
+            {step === 8 && (
               <StepChoice
                 title="How often do you plan to upload videos?"
                 options={FREQUENCY_OPTIONS.map((o) => ({
@@ -137,8 +154,8 @@ export default function Wizard({ step, answers, setAnswers, onPrev, onNext, onBa
           onPrev={onPrev}
           onNext={onNext}
           nextDisabled={!canProceed()}
-          isFinal={step === TOTAL_STEPS}
-          nextLabel={step === TOTAL_STEPS ? 'Generate Prompt' : 'Next'}
+          isFinal={isFinalStep}
+          nextLabel={nextLabel}
         />
       </div>
     </div>
@@ -175,6 +192,34 @@ function StepProductType() {
         This generator is purpose-built for launching a faceless YouTube channel — so this is locked
         in. Click <span className="font-medium text-slate-300">Next</span> to continue.
       </p>
+    </div>
+  )
+}
+
+function StepApproach({ answers, update }) {
+  return (
+    <div>
+      <StepHeading>Do you want to clone an existing channel or build one from scratch?</StepHeading>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {APPROACH_OPTIONS.map((o) => (
+          <OptionCard
+            key={o.value}
+            selected={answers.approach === o.value}
+            onClick={() => update({ approach: o.value })}
+            emoji={o.emoji}
+            title={o.label}
+            detail={o.detail}
+          />
+        ))}
+      </div>
+      {answers.approach === CLONE_VALUE && (
+        <p className="mt-4 text-sm text-slate-400">
+          You'll get a step-by-step guide plus a NotebookLM instruction document. You'll gather a
+          few details from the channel you want to model (banner, profile picture, top thumbnails,
+          and the channel URL), add them to NotebookLM, and it will coach you through rebuilding it
+          — keeping your channel original and distinct.
+        </p>
+      )}
     </div>
   )
 }

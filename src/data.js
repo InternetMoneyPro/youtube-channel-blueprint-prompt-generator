@@ -1,7 +1,25 @@
 // Wizard configuration — mirrors the DigitalMaker.ai "Prompt Maker" flow,
 // re-scoped to the single NotebookLM -> Faceless YouTube Channel path.
 
-export const TOTAL_STEPS = 7
+export const TOTAL_STEPS = 8
+
+export const SCRATCH_VALUE = '🚀 Build from scratch'
+export const CLONE_VALUE = '📺 Clone an existing channel'
+
+export const APPROACH_OPTIONS = [
+  {
+    value: SCRATCH_VALUE,
+    emoji: '🚀',
+    label: 'Build from scratch',
+    detail: 'Start a brand-new channel with a fresh identity',
+  },
+  {
+    value: CLONE_VALUE,
+    emoji: '📺',
+    label: 'Clone an existing channel',
+    detail: 'Model your channel on one that already works',
+  },
+]
 
 export const EXPERIENCE_OPTIONS = [
   {

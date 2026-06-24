@@ -82,9 +82,22 @@ export default function OutputPage({ answers, onEdit }) {
         </div>
         <ol className="space-y-2 text-slate-300">
           <li>1. Click <span className="font-semibold text-white">"Copy Full Prompt"</span>.</li>
-          <li>2. Open a new Notebook in NotebookLM.</li>
-          <li>3. Paste into the source box.</li>
-          <li>4. The AI will generate your YouTube channel blueprint.</li>
+          <li>2. Open your Notebook in NotebookLM.</li>
+          <li>
+            3. In the left <span className="font-semibold text-white">Sources</span> column, click{' '}
+            <span className="font-semibold text-white">Add sources → Copied text</span>, paste, then{' '}
+            <span className="font-semibold text-white">Insert</span>.
+          </li>
+          <li>
+            <span className="font-semibold text-amber-400">Important:</span> add it as a{' '}
+            <span className="font-semibold text-white">source</span> — do <span className="italic">not</span>{' '}
+            paste it into the chat box (the chat box has a character limit and won't submit a prompt this long).
+          </li>
+          <li>
+            4. In the chat, type{' '}
+            <span className="font-mono text-white">"Follow the instructions in the source and begin Step 1"</span>{' '}
+            to start your blueprint.
+          </li>
         </ol>
 
         <div className="mt-6 space-y-3">

@@ -65,8 +65,9 @@ export default function Sidebar({ collapsed, onToggle }) {
             <span className="text-xs font-semibold">For NotebookLM</span>
           </div>
           <p className="text-[12px] leading-relaxed text-slate-400">
-            Answer 7 quick questions, then paste the generated prompt into a new
-            NotebookLM source to build your faceless channel blueprint.
+            Build from scratch or clone an existing channel, then add the
+            generated document as a source in NotebookLM to build your faceless
+            channel blueprint.
           </p>
         </div>
       )}
